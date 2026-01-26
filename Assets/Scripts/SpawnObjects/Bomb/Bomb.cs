@@ -12,40 +12,27 @@ public class Bomb : Item
 
     public event Action<Bomb> TimeExpired;
 
-    private void Update()
-    {
-        Renderer.material.color = _colorProcessor.GiveTransparentColor(Renderer);
-    }
-
     public override void Initialize(Vector3 position)
     {
         base.Initialize(position);
         _lifeTime = Range(MinLifeTime, MaxLifeTime + 1);
-        StartCoroutine(Ditonate());
         Renderer.material.color = _colorProcessor.GiveBaseColor(Renderer);
+        StartCoroutine(Ditonate());
     }
 
     private IEnumerator Ditonate()
     {
-        var wait = new WaitForSeconds(1);
-        bool isWork = true;
-        int tempTime = 0;
+        float tempTime = 0;
 
-        while (isWork)
+        while (tempTime < _lifeTime)
         {
-            
-            yield return wait;
+            tempTime += Time.deltaTime;
+            Renderer.material.color = _colorProcessor.GiveTransparentColor(Renderer);
 
-            if (tempTime < _lifeTime)
-            {
-                tempTime += 1;
-            }
-            else
-            {
-                isWork = false;
-                TimeExpired?.Invoke(this);
-                _exploder.Explode();
-            }
+            yield return null;
         }
+
+        TimeExpired?.Invoke(this);
+        _exploder.Explode();
     }
 }
